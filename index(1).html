@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LIGHT WORLDS</title>
+<style>
+:root{--cyan:#6ff7ff;--gold:#ffe58a;--ink:#071326}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 20%,#193d69 0,#09172d 45%,#030914 100%);color:#effaff;font-family:system-ui,Arial,sans-serif;min-height:100vh;overflow:hidden}
+header{padding:14px 16px 6px;text-align:center}
+h1{margin:0;font-size:clamp(25px,7vw,38px);letter-spacing:2px;color:var(--cyan);text-shadow:0 0 18px #38dfff}
+.sub{font-size:12px;color:#b8d5ec}
+.hud{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px}
+.pill{background:#102844cc;border:1px solid #4e9ec477;border-radius:30px;padding:7px 13px;font-size:14px}
+#arena{position:relative;width:min(94vw,520px);height:min(58vh,490px);min-height:330px;margin:8px auto;border:1px solid #5eeeff66;border-radius:24px;overflow:hidden;background:linear-gradient(#102c4b,#0a1c34 62%,#102b3c);box-shadow:0 0 35px #27bfe522,inset 0 0 40px #0008;touch-action:none}
+.stars{position:absolute;inset:0;background-image:radial-gradient(#d8fbff 1px,transparent 1.5px),radial-gradient(#7defff 1px,transparent 1.5px);background-size:47px 53px,73px 67px;background-position:3px 8px,22px 30px;opacity:.55}
+.platform{position:absolute;bottom:0;width:100%;height:22%;background:linear-gradient(180deg,#24536a,#102c42);border-top:2px solid #70e8ec88}
+.crystal{position:absolute;width:23px;height:31px;background:linear-gradient(135deg,#e8ffff,#42e8ff 45%,#1675dc);clip-path:polygon(50% 0,100% 35%,78% 100%,22% 100%,0 35%);filter:drop-shadow(0 0 8px #42e8ff);animation:float 1.4s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-9px) rotate(8deg)}}
+#robot{position:absolute;bottom:20%;left:calc(50% - 22px);width:44px;height:58px;transition:left .08s linear;filter:drop-shadow(0 0 12px #65f4ff)}
+.robot-head{height:31px;background:linear-gradient(135deg,#e9ffff,#6addeb);border:2px solid #d8ffff;border-radius:12px 12px 8px 8px;position:relative}
+.robot-head:before,.robot-head:after{content:"";position:absolute;top:11px;width:6px;height:6px;border-radius:50%;background:#123b63;box-shadow:0 0 5px #123b63}
+.robot-head:before{left:9px}.robot-head:after{right:9px}
+.robot-body{width:30px;height:23px;margin:3px auto;background:#2695b5;border:2px solid #9cfaff;border-radius:7px}
+#message{position:absolute;top:12px;left:10px;right:10px;text-align:center;color:#dffcff;font-size:13px;text-shadow:0 1px 5px #000}
+.controls{display:flex;justify-content:center;gap:18px;margin:10px auto}
+.ctrl{width:76px;height:54px;border-radius:16px;border:1px solid #79f3ff99;background:#123451;color:white;font-size:25px;box-shadow:0 5px 15px #0005}
+.ctrl:active{background:#23658a;transform:scale(.96)}
+#start{display:block;margin:8px auto;padding:11px 28px;border:0;border-radius:24px;background:linear-gradient(90deg,#45ddeb,#8cfff0);color:#052137;font-weight:800;font-size:16px}
+.note{text-align:center;color:#9dbbd0;font-size:11px;padding:0 12px}
+</style>
+</head>
+<body>
+<header><h1>LIGHT WORLDS</h1><div class="sub">عالم البلورات المضيئة</div></header>
+<div class="hud"><div class="pill">💎 البلورات: <b id="score">0</b> / 8</div><div class="pill">⭐ المستوى: <b id="level">1</b></div></div>
+<div id="arena" aria-label="ساحة اللعبة">
+ <div class="stars"></div><div id="message">اجمع البلورات الثمانية لتكمل التحدي!</div>
+ <div class="platform"></div>
+ <div id="robot"><div class="robot-head"></div><div class="robot-body"></div></div>
+</div>
+<div class="controls">
+ <button class="ctrl" id="right" aria-label="يمين">◀</button>
+ <button class="ctrl" id="left" aria-label="يسار">▶</button>
+</div>
+<button id="start">ابدأ التحدي</button>
+<div class="note">حرّك الروبوت بالأزرار واجمع البلورات. تعمل هذه النسخة دون حساب أو اتصال.</div>
+<script>
+(()=> {
+ const arena=document.getElementById('arena'), robot=document.getElementById('robot');
+ const scoreEl=document.getElementById('score'), msg=document.getElementById('message');
+ let x=50,score=0,active=false,items=[];
+ function placeRobot(){robot.style.left=`calc(${x}% - 22px)`;}
+ function spawn(){
+   items.forEach(e=>e.remove());items=[];
+   const spots=[12,23,34,45,56,67,78,88];
+   spots.forEach((p,i)=>{const e=document.createElement('div');e.className='crystal';e.style.left=`${p}%`;e.style.top=`${24+(i%3)*13}%`;arena.appendChild(e);items.push(e);});
+ }
+ function check(){
+   const r=robot.getBoundingClientRect();
+   items=items.filter(e=>{
+    const b=e.getBoundingClientRect();
+    if(Math.abs((r.left+r.width/2)-(b.left+b.width/2))<29 && Math.abs((r.top+r.height/2)-(b.top+b.height/2))<65){
+      e.remove();score++;scoreEl.textContent=score;
+      if(score===8){msg.textContent='أحسنت! أكملت التحدي بنجاح 🎉';active=false;}
+      return false;
+    } return true;
+   });
+ }
+ function move(dir){if(!active)return;x=Math.max(6,Math.min(94,x+dir*5));placeRobot();check();}
+ document.getElementById('left').addEventListener('click',()=>move(1));
+ document.getElementById('right').addEventListener('click',()=>move(-1));
+ document.getElementById('start').addEventListener('click',()=>{
+  score=0;x=50;active=true;scoreEl.textContent='0';placeRobot();spawn();msg.textContent='انطلق! اجمع البلورات الثمانية.';
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(-1);if(e.key==='ArrowRight'||e.key==='d')move(1);});
+ spawn();placeRobot();
+})();
+</script>
+</body>
+</html>
